@@ -10,6 +10,6 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src/**/*", "prisma.config.ts", "prisma/**/*"],
+  "include": ["src/**/*", "prisma.config.js", "prisma/**/*"],
   "exclude": ["node_modules"]
 }
