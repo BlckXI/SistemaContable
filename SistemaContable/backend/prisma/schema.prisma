@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Provider {
+  id          String     @id @default(uuid())
+  name        String
+  contactInfo String?
+  purchases   Purchase[]
+  products    Product[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Client {
+  id          String   @id @default(uuid())
+  name        String
+  documentId  String?  // DUI o NIT, útil si requiere FCF
+  sales       Sale[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Product {
+  id              String           @id @default(uuid())
+  name            String
+  description     String?
+  costPrice       Float            // Costo de adquisición
+  salePrice       Float            // Precio de venta sugerido
+  stock           Int              @default(0)
+  providerId      String?
+  provider        Provider?        @relation(fields: [providerId], references: [id])
+  saleDetails     SaleDetail[]
+  purchaseDetails PurchaseDetail[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Sale {
+  id            String       @id @default(uuid())
+  date          DateTime     @default(now())
+  totalAmount   Float
+  documentType  DocumentType @default(TICKET)
+  documentNumber String?     // Número de FCF si aplica
+  paymentMethod PaymentMethod
+  clientId      String?
+  client        Client?      @relation(fields: [clientId], references: [id])
+  details       SaleDetail[]
+  createdAt     DateTime     @default(now())
+}
+
+model SaleDetail {
+  id        String  @id @default(uuid())
+  saleId    String
+  sale      Sale    @relation(fields: [saleId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Float
+  subtotal  Float
+}
+
+model Purchase {
+  id            String           @id @default(uuid())
+  date          DateTime         @default(now())
+  totalAmount   Float
+  documentType  DocumentType     @default(TICKET)
+  documentNumber String?
+  providerId    String
+  provider      Provider         @relation(fields: [providerId], references: [id])
+  details       PurchaseDetail[]
+  createdAt     DateTime         @default(now())
+}
+
+model PurchaseDetail {
+  id         String   @id @default(uuid())
+  purchaseId String
+  purchase   Purchase @relation(fields: [purchaseId], references: [id])
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  quantity   Int
+  unitPrice  Float
+  subtotal   Float
+}
+
+enum DocumentType {
+  TICKET
+  FCF
+  CCF
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+}
